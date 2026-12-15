@@ -189,7 +189,7 @@
   }
   app.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]');
-    if (pick) { selectedGame = pick.dataset.pick; render(); return; }
+    if (pick) { selectedGame = pick.dataset.pick; room.send('p2h', { t: 'lobby', id: myId, cmd: 'select', game: selectedGame }); render(); return; }
     const lob = e.target.closest('[data-lobby]');
     if (lob && !lob.disabled) {
       room.send('p2h', { t: 'lobby', id: myId, cmd: lob.dataset.lobby, game: selectedGame });

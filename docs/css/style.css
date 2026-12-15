@@ -122,3 +122,38 @@ body.lost .lost-banner { display: block; }
 .p-opt.mine { opacity: .4; }
 .p-opt small { display: block; font-size: 13px; font-weight: 400; }
 .p-opt.sent { background: #5ee38f; }
+
+/* ---------- Shared game pieces ---------- */
+.game-count { margin-top: 10px; font-size: 26px; opacity: .6; }
+.caller { font-size: 36px; margin-top: 40px; opacity: .85; }
+.caller + .question { margin-top: 10px; }
+.ans-list { width: 1500px; display: grid; gap: 14px; margin-top: 30px; }
+.ans-row { display: flex; align-items: center; gap: 24px; background: #ffffff12; border-radius: 20px; padding: 14px 24px; }
+.ans-text { flex: 1; font-size: 38px; font-weight: 600; }
+.ans-by { display: flex; align-items: center; gap: 14px; }
+.ans-votes { font-size: 30px; color: #5ee38f; font-weight: 700; white-space: nowrap; }
+.pct { font-size: 140px; font-weight: 700; color: #ffe14d; margin: 20px 0; }
+.sides { display: flex; gap: 40px; width: 100%; justify-content: center; margin-top: 30px; }
+.side { flex: 1; max-width: 700px; background: #ffffff10; border-radius: 24px; padding: 20px; text-align: center; }
+.side.agree { box-shadow: inset 0 0 0 4px #5ee38f; }
+.side.disagree { box-shadow: inset 0 0 0 4px #ff5d73; }
+.side-h { font-size: 30px; font-weight: 700; letter-spacing: 3px; margin-bottom: 14px; opacity: .85; }
+.accused { margin-top: 40px; transform: scale(1.5); }
+.defend { font-size: 110px; font-weight: 700; color: #ff5d73; margin-top: 40px; animation: pulse 1s infinite; }
+.timer.center { position: static; margin-top: 20px; }
+.bomb { font-size: 200px; line-height: 1; margin-top: 20px; }
+.shake { animation: shake .25s infinite; }
+@keyframes shake { 25% { transform: translate(-6px, 3px) rotate(-6deg); } 75% { transform: translate(6px, -3px) rotate(6deg); } }
+.holder { font-size: 48px; font-weight: 700; margin: 20px 0; display: flex; align-items: center; gap: 20px; }
+.said-list { height: 230px; text-align: center; margin-bottom: 20px; }
+.said { font-size: 36px; }
+.boom { font-size: 180px; font-weight: 700; color: #ffb547; margin-top: 60px; }
+.lives { font-size: 26px; }
+.coins { font-size: 28px; font-weight: 700; }
+.args { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; max-width: 1700px; margin-top: 30px; }
+.arg { background: #fff; color: #1b0f3b; border-radius: 24px; padding: 28px; font-size: 36px; font-weight: 600; }
+.arg .side-h { color: #7d8bff; }
+.big-verdict { font-size: 130px; margin: 20px 0; }
+.intro-sub { text-align: center; margin-top: 80px; line-height: 1.4; }
+.p-opts.grid { grid-template-columns: 1fr 1fr 1fr; }
+.p-opts.grid .p-opt { text-align: center; padding: 14px 6px; }
