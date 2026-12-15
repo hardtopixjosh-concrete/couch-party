@@ -24,6 +24,7 @@
     get players() { return S.players; },
     get code() { return S.code; },
     now: () => Date.now(),
+    speed: Math.max(1, +params.get('speed') || 1), // ?speed=10 for quick testing
     update,
     sound: (n) => Sound.play(n),
     endToLobby() { S.phase = 'lobby'; S.game = null; S.players.forEach((p) => (p.score = 0)); update(); },
@@ -95,6 +96,9 @@
       const g = Games.byId[m.game] || Games.byId[S.gameId];
       if (S.players.length < (g.minPlayers || MIN_PLAYERS)) return;
       startGame(g.id);
+    } else if (m.cmd === 'select' && S.phase === 'lobby' && Games.byId[m.game]) {
+      S.gameId = m.game;
+      update();
     } else if (m.cmd === 'again') {
       startGame(S.gameId);
     } else if (m.cmd === 'lobby') {
@@ -191,7 +195,7 @@
     let hint;
     if (n === 0) hint = 'Grab your phone and join. The first person in is the VIP and starts the game.';
     else if (n < min) hint = 'Need at least ' + min + ' players. ' + (min - n) + ' more to go!';
-    else hint = '<b>' + esc(S.players[0].name) + '</b> (VIP), press <b>Start</b> on your phone when everyone is in.';
+    else hint = '<b>' + esc(S.players[0].name) + '</b> (VIP), pick a game and press <b>Start</b> on your phone.';
     return `
       <div class="lobby">
         <div class="lobby-left">
@@ -208,6 +212,7 @@
           <div class="game-card">
             <div class="game-title">${esc(g.title)}</div>
             <div class="game-tag">${esc(g.tagline)}</div>
+            <div class="game-count">${Games.list.length} games · the VIP picks on their phone</div>
           </div>
           <div class="players-head">Players ${n}/${MAX_PLAYERS}</div>
           <div class="player-grid">${slots.join('')}</div>
