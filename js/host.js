@@ -29,7 +29,7 @@
     sound: (n) => Sound.play(n),
     endToLobby() { S.phase = 'lobby'; S.game = null; S.players.forEach((p) => (p.score = 0)); update(); },
     playAgain() { startGame(S.gameId); },
-    isConnected(p) { return Date.now() - (lastSeen[p.id] || 0) < 15000; },
+    isConnected(p) { return !!p.bot || Date.now() - (lastSeen[p.id] || 0) < 15000; },
   };
   window.Host = host;
 
@@ -67,6 +67,7 @@
       let slot = 0; while (used.has(slot)) slot++;
       S.players.push({ id: m.id, name, slot, color: COLORS[slot], icon: ICONS[slot], score: 0 });
       Sound.play('join');
+      addBots();
       update();
       return;
     }
@@ -118,6 +119,43 @@
     Sound.play('start');
     update();
   }
+
+  // ---- Practice bots: tv.html?bots=3 adds fake players once the first real player joins ----
+  const BOT_NAMES = ['Botty', 'Robo Rita', 'Chad GPT', 'Beep Boop', 'Sir Bolt', 'Gizmo', 'Unit 7'];
+  const BOT_TEXT = ['a haunted toaster', 'my ex', 'three raccoons in a coat', 'taxes', 'a strongly worded email', 'crying in the car',
+    'pineapple', 'the group chat', 'free samples', 'a goose', 'jazz hands', 'my therapist', 'glitter', 'cold pizza', 'a timeshare',
+    'my mom', 'yelling', 'a lawsuit', 'nachos', 'interpretive dance', 'witness protection', 'vibes', 'the DMV', 'a llama'];
+  function addBots() {
+    const want = Math.min(7, Math.max(0, +params.get('bots') || 0));
+    if (!want || S.players.some((p) => p.bot)) return;
+    for (let i = 0; i < want && S.players.length < MAX_PLAYERS; i++) {
+      const used = new Set(S.players.map((x) => x.slot));
+      let slot = 0; while (used.has(slot)) slot++;
+      S.players.push({ id: 'bot-' + i + '-' + uid(), bot: true, name: BOT_NAMES[i], slot, color: COLORS[slot], icon: '🤖', score: 0 });
+    }
+  }
+  const botBusy = {};
+  function runBots() {
+    if (S.phase !== 'game' || !S.game) return;
+    const g = Games.byId[S.gameId];
+    S.players.filter((p) => p.bot).forEach((b) => {
+      if (botBusy[b.id]) return;
+      const v = g.playerView(host, S.game, b.id);
+      if (!v) return;
+      let a = null;
+      const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      if (v.s === 'write') a = { t: v.act || (S.gameId === 'fakeout' ? 'fake' : 'write'), text: rand(BOT_TEXT) + (Math.random() < 0.3 ? ' ' + Math.floor(Math.random() * 99) : '') };
+      else if (v.s === 'choose') { const ok = v.choices.filter((c) => !c.off); if (ok.length) a = { t: v.act, v: rand(ok).v }; }
+      else if (v.s === 'vote') { const ok = v.options.filter((o) => !o.mine); if (ok.length) a = { t: 'vote', i: rand(ok).i }; }
+      if (!a) return;
+      botBusy[b.id] = true;
+      setTimeout(() => {
+        botBusy[b.id] = false;
+        if (S.phase === 'game' && S.game) { g.action(host, S.game, b.id, a); update(); }
+      }, (2000 + Math.random() * 5000) / host.speed);
+    });
+  }
+  setInterval(runBots, 700);
 
   // ---- State fan-out ----
   let pending = false;
@@ -255,7 +293,7 @@
     // Drop players who left the lobby (closed the page) after 60s of silence.
     if (S.phase === 'lobby') {
       const before = S.players.length;
-      S.players = S.players.filter((p) => Date.now() - (lastSeen[p.id] || 0) < 60000);
+      S.players = S.players.filter((p) => p.bot || Date.now() - (lastSeen[p.id] || 0) < 60000);
       if (S.players.length !== before) update();
     }
     const conn = S.players.map((p) => (host.isConnected(p) ? 1 : 0)).join('');
