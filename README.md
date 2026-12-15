@@ -17,4 +17,4 @@ Fake Out, Hot Seat, The Snitch, Ticking Bomb, Courtroom, Worst Advice Hotline, H
 - `js/games/`: one file per game, plus `kit.js` (shared phases, TV layouts, scoreboards and a generic phone screen). A game calls `PG.registerGame({ id, title, tagline, minPlayers, create, action, tick, renderTV, playerView, renderPhone })`. Add a `<script>` tag for it in both `index.html` and `tv.html` and it shows up in the VIP's game picker.
 - `android/`: a full-screen WebView app for Android TV that opens the TV page. `.github/workflows/build-apk.yml` builds it and publishes it as the `latest` release.
 
-Add `?new=1` to the TV address to force a brand-new room code. `?local=1&speed=8` runs games 8x faster in one browser for testing.
+Add `?bots=3` to the TV address for practice bots (1 to 7) that join after the first real player. Add `?new=1` to force a brand-new room code. `?local=1&speed=8` runs games 8x faster in one browser for testing.
