@@ -1,5 +1,5 @@
 // HOT TAKES: a spicy opinion appears. Everyone secretly agrees or disagrees,
-// then guesses what percent of the room agrees. Closest guesses score most.
+// then guesses HOW MANY players agree. Exact guess +1000, off by one +400.
 (function () {
   const { esc } = PG;
   const ROUNDS = 6;
@@ -35,7 +35,6 @@
     "If you're 10 minutes late, you should call, not text.",
     'Pajamas count as an outfit for a grocery run.',
   ];
-  const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
   function create(host) {
     const gs = { takes: K.pick(TAKES, ROUNDS, 'hottakes'), round: 0 };
@@ -49,8 +48,8 @@
     else if (gs.phase === 'guess' && (K.late(gs, now) || K.allIn(host, gs.guess))) {
       const voters = Object.keys(gs.side);
       const yes = voters.filter((id) => gs.side[id] === 'agree').length;
-      gs.pct = voters.length ? Math.round((yes / voters.length) * 100) : 0;
-      Object.keys(gs.guess).forEach((id) => K.gain(gs, id, Math.max(0, 1000 - Math.abs(gs.guess[id] - gs.pct) * 20)));
+      gs.count = yes; gs.total = voters.length;
+      Object.keys(gs.guess).forEach((id) => { const off = Math.abs(gs.guess[id] - yes); K.gain(gs, id, off === 0 ? 1000 : off === 1 ? 400 : 0); });
       K.phase(host, gs, 'reveal', 9000); host.sound('truth'); host.update();
     } else if (gs.phase === 'reveal' && K.late(gs, now)) { K.toScores(host, gs); host.update(); }
     else K.scoresTick(host, gs, now, ROUNDS, () => start(host, gs));
@@ -58,7 +57,7 @@
 
   function action(host, gs, pid, a) {
     if (gs.phase === 'side' && a.t === 'side' && gs.side[pid] == null && (a.v === 'agree' || a.v === 'disagree')) { gs.side[pid] = a.v; host.sound('submit'); }
-    else if (gs.phase === 'guess' && a.t === 'guess' && gs.guess[pid] == null && STEPS.includes(+a.v)) { gs.guess[pid] = +a.v; host.sound('submit'); }
+    else if (gs.phase === 'guess' && a.t === 'guess' && gs.guess[pid] == null && Number.isInteger(+a.v) && +a.v >= 0 && +a.v <= host.players.length) { gs.guess[pid] = +a.v; host.sound('submit'); }
   }
 
   function renderTV(host, gs) {
@@ -66,15 +65,15 @@
     const head = K.head('HOT TAKES', label, '#ffb547');
     const take = K.big('🔥 ' + gs.takes[gs.round]);
     if (gs.phase === 'side') return K.screen('write', head + K.timer(gs) + take + K.instr('<b>Agree</b> or <b>disagree</b>? Answer secretly on your phone.') + K.chips(host, null, (p) => K.done(gs.side[p.id] != null)));
-    if (gs.phase === 'guess') return K.screen('write', head + K.timer(gs) + take + K.instr('Now guess: what <b>percent of this room</b> agrees?') + K.chips(host, null, (p) => K.done(gs.guess[p.id] != null)));
+    if (gs.phase === 'guess') return K.screen('write', head + K.timer(gs) + take + K.instr('Now guess: <b>how many of the ' + host.players.length + ' players</b> agree?') + K.chips(host, null, (p) => K.done(gs.guess[p.id] != null)));
     if (gs.phase === 'reveal') {
       const ag = host.players.filter((p) => gs.side[p.id] === 'agree').map((p) => p.id);
       const dis = host.players.filter((p) => gs.side[p.id] === 'disagree').map((p) => p.id);
       return K.screen('reveal', head + K.big(gs.takes[gs.round], 'small') +
-        `<div class="pct pop">${gs.pct}% agree</div>
+        `<div class="pct pop">${gs.count} of ${gs.total} agree</div>
          <div class="sides"><div class="side agree"><div class="side-h">AGREE</div>${K.chips(host, ag)}</div>
          <div class="side disagree"><div class="side-h">DISAGREE</div>${K.chips(host, dis)}</div></div>` +
-        K.instr('Closest guesses: ' + host.players.filter((p) => gs.guess[p.id] != null).sort((a, b) => Math.abs(gs.guess[a.id] - gs.pct) - Math.abs(gs.guess[b.id] - gs.pct)).slice(0, 3).map((p) => '<b>' + esc(p.name) + '</b> (' + gs.guess[p.id] + '%)').join(', ')));
+        K.instr('Nailed it: ' + (host.players.filter((p) => gs.guess[p.id] === gs.count).map((p) => '<b>' + esc(p.name) + '</b>').join(', ') || 'nobody!')));
     }
     if (gs.phase === 'scores') return K.scoresTV(host, gs, 'HOT TAKES', label);
     return K.finalTV(host, gs, 'HOT TAKES', 'Game over');
@@ -87,13 +86,14 @@
       return { s: 'choose', act: 'side', prompt: t, deadline: gs.deadline, choices: [{ v: 'agree', label: '👍 Agree' }, { v: 'disagree', label: '👎 Disagree' }] };
     }
     if (gs.phase === 'guess') {
-      if (gs.guess[pid] != null) return K.wait('You guessed ' + gs.guess[pid] + '%.');
-      return { s: 'choose', act: 'guess', grid: true, prompt: 'What % of the room agrees?', deadline: gs.deadline, choices: STEPS.map((n) => ({ v: n, label: n + '%' })) };
+      if (gs.guess[pid] != null) return K.wait('You guessed ' + gs.guess[pid] + ' of ' + host.players.length + '.');
+      const n = host.players.length;
+      return { s: 'choose', act: 'guess', grid: true, prompt: 'How many of the ' + n + ' players agree?', deadline: gs.deadline, choices: Array.from({ length: n + 1 }, (_, i) => ({ v: i, label: String(i) })) };
     }
     if (gs.phase === 'final') return K.finalView(host, pid);
-    if (gs.phase === 'reveal' && gs.guess[pid] != null) return K.wait('Actual: ' + gs.pct + '%. You guessed ' + gs.guess[pid] + '%.');
+    if (gs.phase === 'reveal' && gs.guess[pid] != null) return K.wait(gs.count + ' of ' + gs.total + ' agree. You guessed ' + gs.guess[pid] + '.');
     return K.wait('Eyes on the TV!');
   }
 
-  PG.registerGame({ id: 'hottakes', title: 'Hot Takes', tagline: 'Pick a side, then guess how many friends agree.', minPlayers: 3, create, action, tick, renderTV, playerView, renderPhone: K.renderPhone });
+  PG.registerGame({ id: 'hottakes', title: 'Hot Takes', tagline: 'Pick a side, then guess how many players agree with you.', minPlayers: 3, create, action, tick, renderTV, playerView, renderPhone: K.renderPhone });
 })();
