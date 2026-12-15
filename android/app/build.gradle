@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.couchparty.tv'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.couchparty.tv'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        // The TV screen of the game. Change this if the site moves.
+        buildConfigField 'String', 'GAME_URL', '"' + (project.findProperty('gameUrl') ?: 'https://hardtopixjosh-concrete.github.io/couch-party/tv.html') + '"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

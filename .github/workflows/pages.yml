@@ -1,0 +1,18 @@
+name: Publish site
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Copy docs/ to the gh-pages branch (GitHub Pages serves that branch)
+        run: |
+          git subtree split --prefix docs -b gh-pages-new
+          git push -f origin gh-pages-new:gh-pages
