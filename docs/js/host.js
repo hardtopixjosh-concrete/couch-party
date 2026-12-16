@@ -17,6 +17,7 @@
   } catch (e) { /* ignore */ }
   if (!S) S = { code: roomCode(), players: [], phase: 'lobby', gameId: Games.list[0].id, game: null, savedAt: Date.now() };
   S.players.forEach((p) => { p.lastSeen = Date.now(); });
+  if (!Games.byId[S.gameId]) { S.gameId = Games.list[0].id; S.phase = 'lobby'; S.game = null; }
 
   const lastSeen = {};
 
@@ -140,11 +141,11 @@
     const g = Games.byId[S.gameId];
     S.players.filter((p) => p.bot).forEach((b) => {
       if (botBusy[b.id]) return;
-      const v = g.playerView(host, S.game, b.id);
-      if (!v) return;
-      let a = null;
+      let a = g.botAct ? g.botAct(host, S.game, b.id) : null;
+      const v = g.botAct ? null : g.playerView(host, S.game, b.id);
+      if (!a && !v) return;
       const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
-      if (v.s === 'write') a = { t: v.act || (S.gameId === 'fakeout' ? 'fake' : 'write'), text: rand(BOT_TEXT) + (Math.random() < 0.3 ? ' ' + Math.floor(Math.random() * 99) : '') };
+      if (!v) { /* botAct decided */ } else if (v.s === 'write') a = { t: v.act || (S.gameId === 'fakeout' ? 'fake' : 'write'), text: rand(BOT_TEXT) + (Math.random() < 0.3 ? ' ' + Math.floor(Math.random() * 99) : '') };
       else if (v.s === 'choose') { const ok = v.choices.filter((c) => !c.off); if (ok.length) a = { t: v.act, v: rand(ok).v }; }
       else if (v.s === 'vote') { const ok = v.options.filter((o) => !o.mine); if (ok.length) a = { t: 'vote', i: rand(ok).i }; }
       if (!a) return;
@@ -233,7 +234,7 @@
     let hint;
     if (n === 0) hint = 'Grab your phone and join. The first person in is the VIP and starts the game.';
     else if (n < min) hint = 'Need at least ' + min + ' players. ' + (min - n) + ' more to go!';
-    else hint = '<b>' + esc(S.players[0].name) + '</b> (VIP), pick a game and press <b>Start</b> on your phone.';
+    else hint = '<b>' + esc(S.players[0].name) + '</b> (VIP), press <b>Start</b> on your phone when everyone is in.';
     return `
       <div class="lobby">
         <div class="lobby-left">
@@ -250,7 +251,7 @@
           <div class="game-card">
             <div class="game-title">${esc(g.title)}</div>
             <div class="game-tag">${esc(g.tagline)}</div>
-            <div class="game-count">${Games.list.length} games · the VIP picks on their phone</div>
+            ${Games.list.length > 1 ? '<div class="game-count">' + Games.list.length + ' games · the VIP picks on their phone</div>' : ''}
           </div>
           <div class="players-head">Players ${n}/${MAX_PLAYERS}</div>
           <div class="player-grid">${slots.join('')}</div>

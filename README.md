@@ -7,7 +7,7 @@ Phone-controlled party games for the TV. The TV shows a room code; everyone join
 - Android TV app: https://github.com/hardtopixjosh-concrete/couch-party/releases/download/latest/CouchPartyTV.apk
 
 ## Games
-Fake Out, Hot Seat, The Snitch, Ticking Bomb, Courtroom, Worst Advice Hotline, Hot Takes, Receipts, Bid Your Dignity. The VIP (first player in) picks one on their phone. All need 3+ players.
+**Camel Races** is the only game in the picker right now. The other games (Fake Out, Hot Seat, The Snitch, Ticking Bomb, Courtroom, Worst Advice Hotline, Hot Takes, Receipts, Bid Your Dignity) are still in `docs/js/games/`; add their `<script>` tags back to `index.html` and `tv.html` to bring them back.
 
 ## How it works
 - `docs/` is the website (published to GitHub Pages through the `gh-pages` branch by `.github/workflows/pages.yml`).

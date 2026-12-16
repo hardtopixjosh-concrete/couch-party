@@ -124,7 +124,7 @@
     setHtml(`
       <div class="topbar" style="--c:${me.color}">
         <span class="me">${me.icon} ${esc(me.name)}${isVip ? ' <span class="vip">VIP</span>' : ''}</span>
-        <span class="room">${esc(state.code)} · ${me.score} pts</span>
+        <span class="room">${esc(state.code)} · ${me.score} ${state.phase === 'game' && Games.byId[state.gameId] && Games.byId[state.gameId].scoreUnit ? Games.byId[state.gameId].scoreUnit : 'pts'}</span>
       </div>
       <div class="lost-banner">Reconnecting to the TV…</div>
       <div class="screen">${body}</div>`);
@@ -204,6 +204,16 @@
     }
   });
   app.addEventListener('submit', (e) => {
+    const jf = e.target.closest('form[data-json]');
+    if (jf) {
+      e.preventDefault();
+      const a = { t: jf.dataset.json };
+      new FormData(jf).forEach((val, key) => { a[key] = val; });
+      send(a);
+      const btn = jf.querySelector('button[type=submit]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Locking in…'; }
+      return;
+    }
     const f = e.target.closest('form[data-submit]');
     if (!f) return;
     e.preventDefault();
