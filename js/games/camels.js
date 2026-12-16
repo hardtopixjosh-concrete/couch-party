@@ -257,7 +257,7 @@
   }
 
   // ---- Race canvas (TV only), drawn every animation frame ----
-  const W = 1380, H = 880, CX = 690, CY = 440, HALF = 330, R_IN = 190, LANE = 34;
+  const W = 1380, H = 880, CX = 690, CY = 440, HALF = 280, R_IN = 170, LANE = 32;
   function trackPoint(s, lane) {
     // s in [0,1): starts at the middle of the bottom straight, running right.
     const r = R_IN + (lane + 0.5) * LANE;
