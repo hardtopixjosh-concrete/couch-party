@@ -157,3 +157,45 @@ body.lost .lost-banner { display: block; }
 .intro-sub { text-align: center; margin-top: 80px; line-height: 1.4; }
 .p-opts.grid { grid-template-columns: 1fr 1fr 1fr; }
 .p-opts.grid .p-opt { text-align: center; padding: 14px 6px; }
+
+/* ---------- Camel Races ---------- */
+.cm-lineup { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; width: 100%; margin-top: 20px; }
+.cm-card { background: #ffffff10; border-radius: 22px; padding: 18px 12px; text-align: center; border-top: 10px solid var(--cc); }
+.cm-emoji { font-size: 80px; line-height: 1.1; }
+.cm-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border-radius: 10px; font-weight: 700; font-size: 24px; padding: 0 8px; vertical-align: middle; }
+.cm-tag.big { min-width: 70px; height: 70px; font-size: 46px; border-radius: 16px; border: 4px solid #fff; }
+.cm-name { font-size: 32px; font-weight: 700; margin-top: 10px; line-height: 1.1; min-height: 72px; }
+.cm-wins { font-size: 22px; opacity: .7; }
+.cm-bets { margin-top: 12px; display: grid; gap: 8px; }
+.cm-bettor { background: var(--c); color: #1b0f3b; border-radius: 12px; padding: 6px 8px; font-size: 24px; font-weight: 700; animation: pop .4s both; }
+.cm-bettor.none { background: transparent; color: #ffffff66; }
+.cm-ready { font-size: 54px; font-weight: 700; margin: 30px 0 20px; color: #ffe14d; }
+.cm-count { font-size: 220px; font-weight: 700; color: #ffe14d; line-height: 1; margin-top: 10px; animation: pulse 1s infinite; }
+.cm-race { display: flex; gap: 20px; width: 100%; margin-top: 10px; }
+#cm-track { width: 1380px; height: 880px; }
+.cm-side { flex: 1; display: flex; flex-direction: column; }
+.cm-side-h { font-size: 30px; font-weight: 700; opacity: .8; margin-bottom: 10px; }
+.cm-row { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 600; background: #ffffff10; border-left: 8px solid var(--cc); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
+#cm-toasts { margin-top: 20px; display: grid; gap: 10px; }
+.cm-toast { background: var(--cc); color: #1b0f3b; font-weight: 700; font-size: 26px; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 0 #0005; }
+.cm-winner { font-size: 90px; font-weight: 700; margin-top: 30px; color: var(--cc); display: flex; align-items: center; gap: 24px; text-shadow: 0 6px 0 #0006; }
+.cm-sub { margin-top: 10px; font-size: 40px; }
+.cm-table { margin-top: 30px; border-collapse: collapse; font-size: 32px; min-width: 1300px; }
+.cm-table th { text-align: left; opacity: .7; font-weight: 600; padding: 8px 16px; }
+.cm-table td { padding: 8px 16px; border-top: 1px solid #ffffff1a; }
+.cm-table td.up { color: #5ee38f; font-weight: 700; }
+.cm-table td.down { color: #ff5d73; font-weight: 700; }
+.cm-table.final { font-size: 30px; }
+/* phone */
+.cm-picks { display: grid; gap: 8px; }
+.cm-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.cm-pick span { display: block; padding: 12px 14px; border-radius: 14px; background: #ffffff14; border-left: 12px solid var(--cc); font-size: 20px; font-weight: 600; }
+.cm-pick input:checked + span { background: var(--cc); color: var(--ink); box-shadow: 0 0 0 3px #fff; }
+.cm-amt { display: flex; gap: 8px; margin-top: 14px; }
+.cm-amt button { font: inherit; font-size: 22px; font-weight: 700; border: 0; border-radius: 12px; padding: 0 16px; background: #ffffff22; color: #fff; }
+.cm-amt input { text-align: center; font-size: 30px; font-weight: 700; }
+.cm-max { font-size: 14px; opacity: .7; margin-top: 6px; }
+.cm-preview { margin-top: 12px; font-size: 18px; background: #ffffff10; border-radius: 12px; padding: 10px 12px; }
+.cm-mine { background: var(--cc); color: var(--ink); border-radius: 16px; padding: 16px; font-size: 26px; font-weight: 700; margin-top: 10px; }
+.cm-mine small { display: block; font-size: 16px; font-weight: 400; }
+.cm-dd { font-size: 30px; padding: 40px 18px; margin-top: 30px; }
